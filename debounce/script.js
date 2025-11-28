@@ -1,15 +1,17 @@
 const searchText = document.getElementById("searchText")
-searchText.addEventListener("input", (e) => {
-    debounced_fn()   
+searchText.addEventListener("input", function (e) {
+    debounced_fn(e)   
 })
-const fn = () => {
-    console.log("hello");
+const fn = function (e) {
+    console.log("hello", e.target.value);
 }
 const debounce = function (fn, d) {
     let timer;
-    return function () {
+    return function (e) {
         clearTimeout(timer)
-        timer = setTimeout(fn, d)   
+        timer = setTimeout(function () { //if i pass e here it'll shadow the outer e function recieves
+            fn(e)
+        }, d)   
     }
 }
 const debounced_fn = debounce(fn, 2000)
