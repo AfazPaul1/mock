@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        body, html {
+            margin: 0;
+            height: 100%;
+            font-family: sans-serif;
+        }
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 200px;
+            border-right: 1px solid #ddd;
+            padding: 10px;
+        }
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            height: 50px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+        .content {
+            padding: 10px;
+            overflow: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        td, th {
+            border-bottom: 1px solid #eee;
+            padding: 6px;
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: white;
+            padding: 15px;
+            min-width: 300px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <div class="sidebar">
+            <h3>Dashboard</h3>
+            <button id="navUsers">Users</button>
+            <button id="navAnalytics">Analytics</button>
+
+        </div>
+
+        <div class="main">
+            <div class="header">
+                <span id="sectionTitle">Users</span>
+                <div>
+                    <input id="searchInput" placeholder="Search..." />
+                    <button id="addBtn">Add</button>
+                </div>
+            </div>
+
+            <div class="content">
+                <div id="pageUsers">
+                <div id="statsBox"></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th><th>Email</th><th>Role</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+
+                <div id="paginationBox" style="margin-top:10px;"></div>
+                </div>
+
+                <div id="pageAnalytics" style="display:none;">
+                <h2>Analytics</h2>
+                <p>Total users: <span id="analyticTotal"></span></p>
+                <p>More analytics could go here...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-backdrop" id="modalBackdrop">
+        <div class="modal">
+            <h3 id="modalTitle"></h3>
+            <label>Name: <input id="nameInput"></label><br><br>
+            <label>Email: <input id="emailInput"></label><br><br>
+            <label>Role: <select id="roleInput">
+                <option>Member</option>
+                <option>Admin</option>
+                <option>Viewer</option>
+            </select></label><br><br>
+
+            <button id="saveBtn">Save</button>
+            <button id="cancelBtn">Cancel</button>
+        </div>
+    </div>
+
+<script src="script.js"></script>
+</body>
+</html>

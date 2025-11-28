@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Minimal Complex Dashboard — Step-by-step</title>
+  <style>
+    /* Minimal styling: only layout rules and essential spacing. No visual polish. */
+    html,body,#app{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif}
+    .layout{display:flex;height:100vh}
+    .sidebar{width:220px;display:flex;flex-direction:column;padding:12px;border-right:1px solid #ddd}
+    .main{flex:1;display:flex;flex-direction:column}
+    .header{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #ddd}
+    .content{flex:1;display:flex;flex-direction:column;padding:12px;gap:12px;overflow:auto}
+    .top-row{display:flex;gap:12px}
+    .card{flex:1;padding:12px;border:1px solid #eee}
+    .table{border:1px solid #eee;padding:8px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:6px;border-bottom:1px solid #f3f3f3;text-align:left}
+    .modal-backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.3)}
+    .modal{background:#fff;padding:12px;border:1px solid #ddd;min-width:320px}
+    .modal.show{display:flex}
+    /* responsive: hide sidebar on small screens */
+    @media (max-width:800px){.sidebar{display:none}}
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+  /*
+    Minimal Complex Dashboard — Single-file
+    What you will get here:
+      - Bare-minimum layout (sidebar, header, content)
+      - Tiny state manager and render loop (React-like pattern)
+      - Users CRUD with fake API (add/edit/delete + search + pagination)
+      - Real-time stats that update with CRUD
+      - Small canvas-based sparkline chart showing user count over time
+
+    Interview strategy (use these steps while coding):
+      1) Scaffold layout (HTML + minimal CSS) so page renders.
+      2) Add tiny state and render() to see dynamic updates quickly.
+      3) Implement read/display of users.
+      4) Add search filter and pagination.
+      5) Add add/edit/delete flows with modal form and fake API.
+      6) Add stats and sparkline that react to state changes.
+      7) Test flows, fix errors, then small UX touches if time.
+  */
+
+  // -------------------- Tiny state manager --------------------
+  function createStore(initial){
+    let state = JSON.parse(JSON.stringify(initial));
+    const subs = new Set();
+    return {
+      get(){ return state },
+      set(patch){ state = {...state, ...patch}; subs.forEach(fn=>fn(state)); render(); },
+      subscribe(fn){ subs.add(fn); return ()=>subs.delete(fn) }
+    }
+  }
+
+  const store = createStore({
+    route: 'users',
+    users: [
+      {id:1,name:'Alice',email:'alice@example.com',role:'Admin'},
+      {id:2,name:'Bob',email:'bob@example.com',role:'Member'},
+      {id:3,name:'Carol',email:'carol@example.com',role:'Member'},
+      {id:4,name:'Dave',email:'dave@example.com',role:'Viewer'},
+    ],
+    search: '',
+    page: 1,
+    perPage: 5,
+    modal: {open:false,mode:'add',user:null},
+    statsHistory: [] // track counts over time for sparkline
+  })
+
+  // initialize statsHistory
+  store.set({statsHistory: [store.get().users.length]})
+
+  // -------------------- Fake API (synchronous state updates + simulated delay) --------------------
+  function fakeFetch(result, delay=200){
+    return new Promise(resolve=>setTimeout(()=>resolve(JSON.parse(JSON.stringify(result))), delay))
+  }
+  const api = {
+    getUsers(){ return fakeFetch(store.get().users, 100) },
+    addUser(user){
+      const next = {...user, id: Date.now()}
+      const users = [...store.get().users, next]
+      store.set({users, statsHistory: [...store.get().statsHistory, users.length]})
+      return fakeFetch(next, 120)
+    },
+    updateUser(id, patch){
+      const users = store.get().users.map(u=>u.id===id?{...u,...patch}:u)
+      store.set({users})
+      return fakeFetch(users.find(u=>u.id===id),120)
+    },
+    deleteUser(id){
+      const users = store.get().users.filter(u=>u.id!==id)
+      store.set({users, statsHistory: [...store.get().statsHistory, users.length]})
+      return fakeFetch({ok:true}, 100)
+    }
+  }
+
+  // -------------------- Helpers --------------------
+  function escape(s=''){ return String(s).replace(/[&<>\"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) }
+  function chunk(arr, size){ const res=[]; for(let i=0;i<arr.length;i+=size) res.push(arr.slice(i,i+size)); return res }
+
+  // -------------------- Components (return HTML strings) --------------------
+  function Sidebar(){
+    const r = store.get().route
+    return `<div class="sidebar">
+      <div style="font-weight:700;margin-bottom:8px">MiniDash</div>
+      <div><button data-route="users" ${r==='users'?'disabled':''}>Users</button></div>
+      <div><button data-route="analytics" ${r==='analytics'?'disabled':''}>Analytics</button></div>
+      <div style="margin-top:auto;font-size:12px;color:#666">Bare-minimal sidebar</div>
+    </div>`
+  }
+
+  function Header(){
+    return `<div class="header">
+      <div>Route: <strong>${escape(store.get().route)}</strong></div>
+      <div>
+        <input data-input="search" placeholder="Search name or email" value="${escape(store.get().search)}" />
+        <button data-action="open-add">Add</button>
+      </div>
+    </div>`
+  }
+
+  function Stats(){
+    const n = store.get().users.length
+    return `<div class="top-row">
+      <div class="card">Users: ${n}</div>
+      <div class="card">Pages: ${Math.max(1, Math.ceil(n/store.get().perPage))}</div>
+      <div class="card">Last change: ${new Date().toLocaleTimeString()}</div>
+    </div>`
+  }
+
+  function UsersTable(){
+    const s = store.get();
+    const q = s.search.trim().toLowerCase();
+    let rows = s.users.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+    const pages = chunk(rows, s.perPage)
+    const current = pages[s.page-1] || []
+    const rowsHtml = current.map(u=>`<tr data-id="${u.id}"><td>${escape(u.name)}</td><td>${escape(u.email)}</td><td>${escape(u.role)}</td><td><button data-action="edit" data-id="${u.id}">Edit</button><button data-action="delete" data-id="${u.id}">Delete</button></td></tr>`).join('')
+    const pager = (pages.length>1)?`<div style="margin-top:8px"><button data-action="prev">Prev</button> Page ${s.page} of ${pages.length} <button data-action="next">Next</button></div>`:''
+    return `<div class="table card">
+      <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody>${rowsHtml || '<tr><td colspan="4">No results</td></tr>'}</tbody></table>
+      ${pager}
+    </div>`
+  }
+
+  function Analytics(){
+    // simple canvas sparkline
+    return `<div class="card"><canvas id="spark" width="600" height="80"></canvas></div>`
+  }
+
+  function Modal(){
+    const m = store.get().modal
+    if(!m.open) return ''
+    const u = m.user || {name:'',email:'',role:'Member'}
+    return `<div class="modal-backdrop show" data-backdrop>
+      <div class="modal">
+        <h3>${m.mode==='add'?'Add user':'Edit user'}</h3>
+        <form data-form="user">
+          <div><input name="name" placeholder="Name" required value="${escape(u.name)}"/></div>
+          <div><input name="email" placeholder="Email" required value="${escape(u.email)}"/></div>
+          <div>
+            <select name="role"><option ${u.role==='Member'?'selected':''}>Member</option><option ${u.role==='Admin'?'selected':''}>Admin</option><option ${u.role==='Viewer'?'selected':''}>Viewer</option></select>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end"><button type="button" data-action="close-modal">Cancel</button><button type="submit">${m.mode==='add'?'Add':'Save'}</button></div>
+        </form>
+      </div>
+    </div>`
+  }
+
+  function App(){
+    const s = store.get()
+    return `<div class="layout">
+      ${Sidebar()}
+      <div class="main">
+        ${Header()}
+        <div class="content">
+          ${Stats()}
+          <div style="display:flex;gap:12px">
+            <div style="flex:2">${UsersTable()}</div>
+            <div style="flex:1">${Analytics()}</div>
+          </div>
+          ${Modal()}
+        </div>
+      </div>
+    </div>`
+  }
+
+  // -------------------- Render --------------------
+  function render(){
+    const root = document.getElementById('app')
+    root.innerHTML = App()
+    // after DOM updated, draw sparkline
+    if(store.get().route === 'users' || store.get().route === 'analytics') drawSpark()
+  }
+
+  // -------------------- Sparkline drawing --------------------
+  function drawSpark(){
+    const data = store.get().statsHistory || []
+    const c = document.getElementById('spark')
+    if(!c) return
+    const ctx = c.getContext('2d')
+    ctx.clearRect(0,0,c.width,c.height)
+    if(data.length===0) return
+    const max = Math.max(...data)
+    const min = Math.min(...data)
+    const w = c.width, h = c.height, padding=6
+    const step = (w - padding*2) / Math.max(1,data.length-1)
+    ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x = padding + i*step
+      const y = h - padding - ((v - min) / (max - min || 1)) * (h - padding*2)
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y)
+    })
+    ctx.strokeStyle = '#333'; ctx.stroke()
+  }
+
+  // -------------------- Initial render --------------------
+  render()
+
+  // -------------------- Event delegation --------------------
+  document.getElementById('app').addEventListener('click', async (e)=>{
+    const route = e.target.dataset.route
+    if(route){ store.set({route}) ; return }
+
+    const action = e.target.dataset.action
+    if(!action) return
+
+    if(action === 'open-add'){ store.set({modal:{open:true,mode:'add',user:null}}); return }
+    if(action === 'close-modal'){ store.set({modal:{open:false,mode:'add',user:null}}); return }
+    if(action === 'edit'){
+      const id = Number(e.target.dataset.id)
+      const user = store.get().users.find(u=>u.id===id)
+      store.set({modal:{open:true,mode:'edit',user}})
+      return
+    }
+    if(action === 'delete'){
+      const id = Number(e.target.dataset.id)
+      if(!confirm('Delete user?')) return
+      await api.deleteUser(id)
+      // keep page within bounds
+      const totalPages = Math.max(1, Math.ceil(store.get().users.filter(u=>filterMatch(u,store.get().search)).length / store.get().perPage))
+      if(store.get().page > totalPages) store.set({page: totalPages})
+      return
+    }
+    if(action === 'prev'){
+      const p = Math.max(1, store.get().page - 1); store.set({page:p}); return
+    }
+    if(action === 'next'){
+      const totalPages = Math.max(1, Math.ceil(store.get().users.filter(u=>filterMatch(u,store.get().search)).length / store.get().perPage))
+      const p = Math.min(totalPages, store.get().page + 1); store.set({page:p}); return
+    }
+  })
+
+  // input and forms
+  document.getElementById('app').addEventListener('input', (e)=>{
+    const input = e.target.dataset.input
+    if(input === 'search'){
+      store.set({search: e.target.value, page:1})
+    }
+  })
+
+  document.getElementById('app').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const form = e.target
+    if(form.dataset.form === 'user'){
+      const fd = new FormData(form)
+      const payload = {name: fd.get('name').trim(), email: fd.get('email').trim(), role: fd.get('role')}
+      if(!payload.name || !payload.email){ alert('Name and email required'); return }
+      const m = store.get().modal
+      if(m.mode === 'add'){
+        await api.addUser(payload)
+        store.set({modal:{open:false,mode:'add',user:null}, page: Math.ceil(store.get().users.length / store.get().perPage)})
+      } else {
+        await api.updateUser(m.user.id, payload)
+        store.set({modal:{open:false,mode:'add',user:null}})
+      }
+    }
+  })
+
+  // backdrop click to close modal
+  document.getElementById('app').addEventListener('click', (e)=>{
+    if(e.target.matches('[data-backdrop]')) store.set({modal:{open:false,mode:'add',user:null}})
+  })
+
+  // utility for filtering used in pagination logic
+  function filterMatch(u, q){ q = (q||'').trim().toLowerCase(); return !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) }
+
+  // expose store for debugging
+  window._store = store
+
+  </script>
+</body>
+</html>
