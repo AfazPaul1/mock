@@ -24,5 +24,9 @@ const debounce = (fn, d) => {
 const debouncedSetSearchTerm = debounce(setSearchTerm, 2000)
 
 window.addEventListener("resize", (e) => {
-    console.log(e.target.innerWidth);
+    debouncedLogWindowWidth(e)
 })
+const logWindowWidth = (e) => {
+    console.log(e.target.innerWidth);
+}
+const debouncedLogWindowWidth = debounce(logWindowWidth, 2000)
