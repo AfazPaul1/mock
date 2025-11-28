@@ -1,11 +1,14 @@
 const searchText = document.getElementById("searchText")
+let state = {
+    searchTerm: "enter a value"
+}
+searchText.placeholder = state.searchTerm
 searchText.addEventListener("input", function(e) {
     console.log(state.searchTerm);
+
     debouncedSetSearchTerm(e.target.value)
 })
-let state = {
-    searchTerm: ""
-}
+
 const setSearchTerm = (value) => {
     state.searchTerm = value
 }
@@ -20,3 +23,6 @@ const debounce = (fn, d) => {
 }
 const debouncedSetSearchTerm = debounce(setSearchTerm, 2000)
 
+window.addEventListener("resize", (e) => {
+    console.log(e.target.innerWidth);
+})
