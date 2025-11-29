@@ -4,11 +4,17 @@ let state = {
 }
 searchText.placeholder = state.searchTerm
 searchText.addEventListener("input", function(e) {
-    console.log(state.searchTerm);
-
-    debouncedSetSearchTerm(e.target.value)
+    debouncedSetLocalStorage(e.target.value)
 })
-
+const setLocalStorage = (value) => {
+    const key = "searchTerm"
+    const list = JSON.parse(localStorage.getItem(key)) || []
+    list.push(value)
+    if(list.length > 5) {
+        list = list.slice(1)
+    }
+    localStorage.setItem(key, JSON.stringify(list))
+}
 const setSearchTerm = (value) => {
     state.searchTerm = value
 }
@@ -22,7 +28,7 @@ const debounce = (fn, d) => {
     }
 }
 const debouncedSetSearchTerm = debounce(setSearchTerm, 2000)
-
+const debouncedSetLocalStorage = debounce(setLocalStorage, 2000)
 window.addEventListener("resize", (e) => {
     debouncedLogWindowWidth(e)
 })
