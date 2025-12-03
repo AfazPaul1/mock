@@ -14,54 +14,57 @@ const items = [
 ]
 const accordion = document.getElementById("accordion1")
 accordion.innerHTML = items.map((item, i) => {
-    return `
-    <div class="item" data-index=${i}>
-        <div class="header">${item.question}</div>
-        <div class="content">${item.answer}</div>
-    </div>
-    `
+    return (
+        `
+        <div class="item" data-index-number=${i}> 
+            <div class="header">
+            ${item.question}
+            </div>
+            <div class="content">
+            ${item.answer}
+            </div>
+        </div>
+        `
+    )
 }).join("")
-const itemsDom = document.querySelectorAll(".item")
+let previousExpanded = -1
 let expandedIndex = -1
-accordion.addEventListener('click', (e) => {
-    //console.log(e.target.closest('.header'));
-    const header = e.target.closest('.header') 
-    if(!header) {
-        console.log("not inside header");
-        return
-    }
-    const itemClicked = header.parentElement
-    const itemClickedIdx = Number(itemClicked.dataset.index)
-    if(itemClickedIdx === expandedIndex) expandedIndex = -1
-    else expandedIndex = itemClickedIdx
-    //console.log(itemsDom);
+const itemsDom = document.querySelectorAll(".item")
+accordion.addEventListener("click", (e) => {
     
-    itemsDom.forEach((item, idx) => {
-        const header = item.querySelector(".header")
+    
+    const header = e.target.closest(".header")
+    if(!header) return
+    const itemDom = header.parentElement
+    
+    const clickedIndex = Number(itemDom.dataset.indexNumber)
+    previousExpanded = expandedIndex
+    if(clickedIndex === expandedIndex) expandedIndex = -1
+    else expandedIndex = clickedIndex
+    
+    itemsDom.forEach((item, i) => {
         const content = item.querySelector(".content")
-        if(idx === expandedIndex) {
-            expand(content, item)
+        
+        if(previousExpanded === i) {
+            item.classList.remove("active")    
+            collapse(content)
         } 
-        else if(item.classList.contains("active")) {
-            collapse(content, item)
-        } 
-    }) 
+        if(expandedIndex === i) {
+            
+            expand(content)
+            item.classList.add("active")
+        }
+    })
 })
-function expand(content, item) {
-    //if (item.classList.contains("active")) return;
-    item.classList.add("active")
-    content.style.height = content.scrollHeight + "px"
+const expand = (content) => {
+    content.style.height = content.scrollHeight + 'px'
     content.addEventListener("transitionend", (e) => {
         content.style.height = 'auto'
     }, {once:true})
 }
-function collapse(content, item){ 
-    console.log("collapse runs");
-    content.style.height = content.scrollHeight + "px"
+const collapse = (content) => {
+    content.style.height = content.scrollHeight + 'px'
     void content.offsetHeight
-    //item.classList.remove("active")
     content.style.height = "0px"
-    content.addEventListener("transitionend", () => {
-        item.classList.remove("active");
-    }, { once: true });
+
 }
