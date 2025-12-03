@@ -44,10 +44,8 @@ accordion.addEventListener("click", (e) => {
     
     itemsDom.forEach((item, i) => {
         const content = item.querySelector(".content")
-        
         if(previousExpanded === i) {
-            item.classList.remove("active")    
-            collapse(content)
+            collapse(content, item)
         } 
         if(expandedIndex === i) {
             
@@ -62,9 +60,12 @@ const expand = (content) => {
         content.style.height = 'auto'
     }, {once:true})
 }
-const collapse = (content) => {
+const collapse = (content, item) => {
     content.style.height = content.scrollHeight + 'px'
     void content.offsetHeight
     content.style.height = "0px"
+    content.addEventListener("transitionend", () => {
+        item.classList.remove("active")
+    })
 
 }
