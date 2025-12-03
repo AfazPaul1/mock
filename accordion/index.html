@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .content {
+            display:block;
+            overflow: hidden;
+            height:0;
+            box-sizing: border-box;
+            transition: height 0.35s ease;
+            padding-top: 3px;
+        }
+        .item.active .content {
+            /* display:block; */
+        }
+        .accordion .item {
+            padding:5px;
+            border-bottom: 1px solid black;
+        }
+        .accordion .item:hover {
+            background-color: rgb(160, 155, 155);
+            cursor: pointer;
+        }
+        .accordion {
+            border: 1px solid black;
+            display: grid;
+            
+        }
+
+    </style>
+</head>
+<body>
+    <div class="accordion" id="accordion1">
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
