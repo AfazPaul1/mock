@@ -54,13 +54,13 @@ accordion.addEventListener("click", (e) => {
         }
     })
 })
-const expand = (content) => {
+export const expand = (content) => {
     content.style.height = content.scrollHeight + 'px'
     content.addEventListener("transitionend", (e) => {
         content.style.height = 'auto'
     }, {once:true})
 }
-const collapse = (content, item) => {
+export const collapse = (content, item) => {
     content.style.height = content.scrollHeight + 'px'
     void content.offsetHeight
     content.style.height = "0px"
