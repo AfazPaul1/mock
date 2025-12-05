@@ -120,6 +120,9 @@ accordion.addEventListener("click", (e) => {
   if(!header) return
   const itemDom = header.parentElement
   const content = itemDom.querySelector(".content")
+  //we only close the clicked accordions not every one of its child. this is a hr policies page so its ok to have it not collapsed too. so when they open again they can continue from where they left
+  //collapsed parent only to get it out of the way not reset it //they would have just wanted to revist some other topic or refer it
+  //this behaviour is not accepatbele in a menu where they would just use it to navigate and stay there. suppose they use panel again after some time they do not want to see the panel explode with options cause its more likely that they wont be visiting a previously visisted one so soon
   if(itemDom.dataset.open==="true") {
     collapse(content, setClose, itemDom)
   } else {
