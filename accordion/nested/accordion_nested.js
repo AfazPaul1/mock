@@ -110,4 +110,41 @@
     ]
   }
 ];
-recursiveRenderer(hrPolicies)
+const accordion = document.getElementById("accordion1")
+console.log(recursiveRenderer(hrPolicies));
+const data = recursiveRenderer(hrPolicies)
+accordion.appendChild(data) 
+accordion.addEventListener("click", (e) => {
+  const header = e.target.closest('.header')
+  
+  if(!header) return
+  const itemDom = header.parentElement
+  const content = itemDom.querySelector(".content")
+  if(itemDom.dataset.open==="true") {
+    collapse(content, setClose, itemDom)
+  } else {
+    expand(content)  
+    itemDom.dataset.open = "true"
+    
+  }
+  
+
+} )
+const setClose = (itemDom) => {
+    itemDom.dataset.open = "false"
+  }
+export const collapse = (content, callback, itemDom) => {
+    content.style.height = content.scrollHeight + 'px'
+    void content.offsetHeight
+    content.style.height = "0px"
+    content.addEventListener("transitionend",() => {
+      callback(itemDom)
+    }, {once:true})
+
+}
+export const expand = (content) => {
+    content.style.height = content.scrollHeight + 'px'
+    content.addEventListener("transitionend", (e) => {
+        content.style.height = 'auto'
+    }, {once:true})
+}

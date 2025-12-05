@@ -60,7 +60,7 @@ export const expand = (content) => {
         content.style.height = 'auto'
     }, {once:true})
 }
-export const collapse = (content, item) => {
+export const collapse = (content, item, callback) => {
     content.style.height = content.scrollHeight + 'px'
     void content.offsetHeight
     content.style.height = "0px"
