@@ -123,31 +123,58 @@ accordion.addEventListener("click", (e) => {
   //we only close the clicked accordions not every one of its child. this is a hr policies page so its ok to have it not collapsed too. so when they open again they can continue from where they left
   //collapsed parent only to get it out of the way not reset it //they would have just wanted to revist some other topic or refer it
   //this behaviour is not accepatbele in a menu where they would just use it to navigate and stay there. suppose they use panel again after some time they do not want to see the panel explode with options cause its more likely that they wont be visiting a previously visisted one so soon
+  const arrow = header.querySelector(".arrow")
   if(itemDom.dataset.open==="true") {
-    collapse(content, setClose, itemDom)
-  } else {
-    expand(content)  
-    itemDom.dataset.open = "true"
-    
-  }
-  
-
-} )
-const setClose = (itemDom) => {
+    animateArrow(arrow, false)
+    collapse(content, itemDom)
     itemDom.dataset.open = "false"
+  } else {
+    animateArrow(arrow, true)
+    expand(content)  
+    itemDom.dataset.open = "true" 
   }
+} )
 export const collapse = (content, callback, itemDom) => {
     content.style.height = content.scrollHeight + 'px'
     void content.offsetHeight
     content.style.height = "0px"
-    content.addEventListener("transitionend",() => {
-      callback(itemDom)
-    }, {once:true})
-
 }
 export const expand = (content) => {
     content.style.height = content.scrollHeight + 'px'
     content.addEventListener("transitionend", (e) => {
         content.style.height = 'auto'
     }, {once:true})
+}
+export function animateArrow(arrow, open) {
+  if (!arrow) return;
+
+  if (open) {
+    // OPEN — bounce overshoot
+    arrow.animate(
+      [
+        { transform: "rotate(0deg)" },
+        { transform: "rotate(150deg)" },
+        { transform: "rotate(90deg)" }
+      ],
+      {
+        duration: 250,
+        easing: "cubic-bezier(.34,1.56,.64,1)",
+        fill: "forwards"
+      }
+    );
+  } else {
+    // CLOSE — slight undershoot
+    arrow.animate(
+      [
+        { transform: "rotate(90deg)" },
+        { transform: "rotate(-40deg)" },
+        { transform: "rotate(0deg)" }
+      ],
+      {
+        duration: 250,
+        easing: "cubic-bezier(.34,1.56,.64,1)",
+        fill: "forwards"
+      }
+    );
+  }
 }
