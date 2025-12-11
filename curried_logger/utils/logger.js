@@ -22,3 +22,26 @@ export const makeLogger = ({minLevel="debug", consoleObj=console} = {}) => {
             consoleObj[method](` [${time}] [${namespace}] [${level}]`, message, ...rest)
     }
 }
+
+const pipe = (...fn) => (x) => fn.reduce( (v, f) => f(v), x)
+const addTimeStamp = () => (log) => (
+    {
+        ...log,
+        timeStamp: new Date().toISOString()
+    })
+const addNamespace = (ns) => (log) => (
+    {
+        ...log,
+        namespace: ns
+    }
+) 
+const toString1 = () => (log) => (
+    `[${log.timeStamp}] [${log.namespace}] [${log.level}] ${log.msg}`
+)
+const makeLogger1 = (formatter) => (namespace) => (level) => (msg, ...rest) => {
+    const base = {level, msg, ...rest}
+    const str = pipe(...formatter.map((fn) => fn(namespace)))(base)
+    console.log(str);
+}
+const formatters = [addTimeStamp, addNamespace, toString1]
+makeLogger1(formatters)("AUTH")("warn")("hi")
