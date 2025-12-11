@@ -38,10 +38,14 @@ const addNamespace = (ns) => (log) => (
 const toString1 = () => (log) => (
     `[${log.timeStamp}] [${log.namespace}] [${log.level}] ${log.msg}`
 )
+const transport = (str) => {
+    console.log(str);
+}
 const makeLogger1 = (formatter) => (namespace) => (level) => (msg, ...rest) => {
     const base = {level, msg, ...rest}
     const str = pipe(...formatter.map((fn) => fn(namespace)))(base)
-    console.log(str);
+    transport(str)
+    
 }
 const formatters = [addTimeStamp, addNamespace, toString1]
 makeLogger1(formatters)("AUTH")("warn")("hi")
