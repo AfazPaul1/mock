@@ -45,11 +45,13 @@ const render = (index, btn) => {
         nameVal.textContent = item.name
         job.textContent = item.job
         text.textContent = item.text
-        btn.classList.remove("loading")
+        if(btn) {
+            btn.classList.remove("loading")
+        }
     }
     avatar.src = item.img
 }
-render(currentItem, )
+render(currentItem)
 prevBtn.addEventListener("click", () => {
     e.target.classList.add("loading")
     currentItem = currentItem ===  0 ? reviews.length-1 : currentItem-1;
