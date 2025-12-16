@@ -38,10 +38,12 @@ const nextBtn = document.querySelector(".next")
 let currentItem = 0
 const render = (index) => {
     let item = reviews[index]
+    avatar.onload = () => {
+        nameVal.textContent = item.name
+        job.textContent = item.job
+        text.textContent = item.text
+    }
     avatar.src = item.img
-    nameVal.textContent = item.name
-    job.textContent = item.job
-    text.textContent = item.text
 }
 render(currentItem)
 prevBtn.addEventListener("click", () => {
