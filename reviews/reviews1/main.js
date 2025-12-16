@@ -46,6 +46,7 @@ const render = (index, btn) => {
         job.textContent = item.job
         text.textContent = item.text
         if(btn) {
+            btn.disabled = false
             btn.classList.remove("loading")
         }
     }
@@ -59,6 +60,7 @@ prevBtn.addEventListener("click", () => {
 })
 nextBtn.addEventListener("click", (e) => {
     e.target.classList.add("loading")
+    e.target.disabled = true
     currentItem = currentItem === reviews.length-1 ? 0 : currentItem+1;
     render(currentItem, e.target)
 })
