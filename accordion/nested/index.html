@@ -35,6 +35,12 @@
             align-items: center;
             justify-content: space-between;
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: background-color 120ms ease;
+        }
+        .header:active {
+            background-color: rgba(0,0,0,0.15);
         }
         
         
