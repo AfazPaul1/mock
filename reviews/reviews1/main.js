@@ -36,21 +36,27 @@ const prevBtn = document.querySelector(".prev")
 const nextBtn = document.querySelector(".next")
 
 let currentItem = 0
-const render = (index) => {
+const render = (index, btn) => {
+    console.log(btn);
+    
     let item = reviews[index]
+    
     avatar.onload = () => {
         nameVal.textContent = item.name
         job.textContent = item.job
         text.textContent = item.text
+        btn.classList.remove("loading")
     }
     avatar.src = item.img
 }
-render(currentItem)
+render(currentItem, )
 prevBtn.addEventListener("click", () => {
+    e.target.classList.add("loading")
     currentItem = currentItem ===  0 ? reviews.length-1 : currentItem-1;
-    render(currentItem)
+    render(currentItem, e.target)
 })
-nextBtn.addEventListener("click", () => {
+nextBtn.addEventListener("click", (e) => {
+    e.target.classList.add("loading")
     currentItem = currentItem === reviews.length-1 ? 0 : currentItem+1;
-    render(currentItem)
+    render(currentItem, e.target)
 })
