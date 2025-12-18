@@ -35,32 +35,28 @@ const text = document.querySelector(".text")
 const prevBtn = document.querySelector(".prev")
 const nextBtn = document.querySelector(".next")
 
-let currentItem = 0
-const render = (index, btn) => {
-    console.log(btn);
-    
-    let item = reviews[index]
-    
+let currentItem = 0;
+const setLoading = (btn, loading) => {
+    btn.disabled = loading
+    btn.classList.toggle("loading", loading)
+}
+const render = (idx, btn) => {
+    const item = reviews[idx]
+    if(btn) setLoading(btn, true)
     avatar.onload = () => {
-        nameVal.textContent = item.name
-        job.textContent = item.job
+        job.textContent = item.job;
+        nameVal.textContent = item.name;
         text.textContent = item.text
-        if(btn) {
-            btn.disabled = false
-            btn.classList.remove("loading")
-        }
+        if(btn) setLoading(btn, false)
     }
-    avatar.src = item.img
+    avatar.src = item.img;
 }
 render(currentItem)
-prevBtn.addEventListener("click", () => {
-    e.target.classList.add("loading")
-    currentItem = currentItem ===  0 ? reviews.length-1 : currentItem-1;
+prevBtn.addEventListener( "click", (e) => {
+    currentItem = currentItem === 0? reviews.length-1 : currentItem-1;
     render(currentItem, e.target)
 })
-nextBtn.addEventListener("click", (e) => {
-    e.target.classList.add("loading")
-    e.target.disabled = true
-    currentItem = currentItem === reviews.length-1 ? 0 : currentItem+1;
+nextBtn.addEventListener( "click", (e) => {
+    currentItem = currentItem === reviews.length-1?  0: currentItem+1;
     render(currentItem, e.target)
 })
