@@ -57,7 +57,21 @@
             border-radius: 12px;
             padding: 1.25rem;
         }
-        
+        @media (min-width: 760px) {
+            .page {
+                min-height: 100vh;
+                display: grid;
+                place-items: center;
+            }
+            .card {
+                max-width: 420px;
+                padding: 2rem;
+            }
+            .avatar {
+                width: 96px;
+                height: 96px;
+            }
+        }
     </style>
 </head>
 <body>
