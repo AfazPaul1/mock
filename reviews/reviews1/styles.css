@@ -67,12 +67,17 @@ button {
 
 #sidebarContent {
     list-style:none;
+    text-align: center;
+    padding-inline-start: 0%;
 }
 .sidebar button {
     align-self: flex-end;
     /* position:absolute;
     top:1rem;
     right:1rem;    */
+}
+.sidebar ul li.active {
+    background-color: bisque;
 }
 .sidebar ul li {
     font-size: 2rem;

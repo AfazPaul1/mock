@@ -76,9 +76,14 @@ const closeSidebar = document.getElementById("close-sidebar")
 closeSidebar.addEventListener("click", (e) => {
   sidebar.classList.remove("active")
 })
+let activeli = ul.querySelector('[data-index="0"]')
+activeli.classList.add("active")
 ul.addEventListener("click", (e) => {
   const li = e.target.closest("li")
   if(!li) return;
+  if(activeli) activeli.classList.remove("active")
+  activeli = li
+  activeli.classList.add("active")
   currentItem = Number(li.dataset.index)
   render(currentItem)
   sidebar.classList.remove("active")
