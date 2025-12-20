@@ -60,3 +60,26 @@ nextBtn.addEventListener( "click", (e) => {
     currentItem = currentItem === reviews.length-1?  0: currentItem+1;
     render(currentItem, e.target)
 })
+const ul = document.getElementById("sidebarContent")
+reviews.forEach((item, index) => {
+  const li = document.createElement("li")
+  li.textContent= item.name
+  li.dataset.index = index
+  ul.appendChild(li)
+})
+const burger = document.getElementById("toggle-sidebar")
+const sidebar = document.querySelector(".sidebar")
+burger.addEventListener("click", (e) => {
+    sidebar.classList.add("active")
+})
+const closeSidebar = document.getElementById("close-sidebar")
+closeSidebar.addEventListener("click", (e) => {
+  sidebar.classList.remove("active")
+})
+ul.addEventListener("click", (e) => {
+  const li = e.target.closest("li")
+  if(!li) return;
+  currentItem = Number(li.dataset.index)
+  render(currentItem)
+  sidebar.classList.remove("active")
+})
